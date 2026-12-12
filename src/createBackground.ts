@@ -15,6 +15,7 @@ export const createBackground = async () => {
     await loadParticlesLinksInteraction(tsParticles);
 
     const numParticles = Math.round((window.screen.availWidth * window.screen.availHeight) / 10_000);
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     await tsParticles.load({
       id: 'tsparticles',
@@ -44,7 +45,7 @@ export const createBackground = async () => {
             },
           },
           move: {
-            enable: true,
+            enable: !prefersReducedMotion,
             speed: 0.2,
           },
         },
