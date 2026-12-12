@@ -29,9 +29,9 @@ circle {
   outline: none;
 }
 
-.skill.active {
-  animation: none;
-  fill: #c30;
+.skill:focus-visible {
+  stroke: #ffffff;
+  stroke-width: 3;
 }
 
 .filled {
@@ -49,6 +49,13 @@ circle {
 
   100% {
     fill: #662800;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill {
+    animation: none;
+    fill: #4d1e00;
   }
 }
 
