@@ -7,8 +7,11 @@ path:hover {
   fill: url(#earpod-gradient-hover);
 }
 
-path:focus-visible {
+path:focus {
   outline: none;
+}
+
+path:focus-visible {
   stroke: #ffdf4f;
   stroke-width: 2;
 }

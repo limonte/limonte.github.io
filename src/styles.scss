@@ -141,6 +141,9 @@ main {
     &:focus-visible {
       opacity: 1;
       color: #ffdf4f;
+    }
+
+    &:focus-visible {
       outline: 2px solid #ffdf4f;
       outline-offset: 2px;
     }
@@ -304,6 +307,9 @@ main {
     color: #fff;
     border-color: #ffdf4f;
     background-color: rgba(255, 223, 79, 0.14);
+  }
+
+  &:focus-visible {
     outline: 2px solid #ffdf4f;
     outline-offset: 2px;
   }
