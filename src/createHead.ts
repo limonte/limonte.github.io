@@ -93,9 +93,6 @@ export const createHead = () => {
       return;
     }
     activeBox.classList.remove('active');
-    activeBox.style.height = '1px';
-    activeBox.style.opacity = '0';
-    activeBox.style.top = '400px';
     headSvgDoc?.querySelector('.current')?.classList.remove('current');
     $('#head')?.classList.remove('skillbox-open');
     $('#earpod-container')?.classList.remove('skillbox-open');
@@ -120,16 +117,7 @@ export const createHead = () => {
     const skillName = target.getAttribute('id') as string;
     const skillBoxes = $$('.skill-box') as NodeListOf<HTMLElement>;
     Array.from(skillBoxes).forEach((box) => {
-      box.classList.remove('active');
-      box.style.height = '1px';
-      box.style.opacity = '0';
-      box.style.top = '400px';
-      if (box.classList.contains(skillName)) {
-        box.classList.add('active');
-        box.style.height = 'auto';
-        box.style.top = '430px';
-        box.style.opacity = '1';
-      }
+      box.classList.toggle('active', box.classList.contains(skillName));
     });
     $('#head')?.classList.add('skillbox-open');
     $('#earpod-container')?.classList.add('skillbox-open');

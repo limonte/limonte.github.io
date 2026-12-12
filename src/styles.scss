@@ -23,7 +23,8 @@ main {
   z-index: 1;
   transition: transform 0.2s;
 
-  @media screen and (max-height: 800px) {
+  /* 820px: the tallest skill box ends 811px down the unscaled stage */
+  @media screen and (max-height: 820px) {
     margin-top: -100px;
     transform: scale(0.8);
   }
@@ -61,7 +62,7 @@ main {
   animation: levitating 5s alternate ease-in-out infinite;
   background-color: rgba(255, 255, 255, 0);
 
-  @media screen and (min-width: 1000px) {
+  @media screen and (min-width: 1060px) {
     /* TODO: move head to 30% is the skill box is shown */
     /* move it back when it's closed */
     &.skillbox-open {
@@ -78,7 +79,7 @@ main {
   margin-left: 155px;
   transition: left 0.15s;
 
-  @media screen and (min-width: 1000px) {
+  @media screen and (min-width: 1060px) {
     &.skillbox-open {
       left: 30%;
     }
@@ -95,14 +96,11 @@ main {
   display: none;
   position: absolute;
   z-index: 1;
+  top: 430px;
   left: 50%;
   width: 480px;
   margin-left: -240px;
   overflow: hidden;
-  transition:
-    opacity 0.15s,
-    top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-    height 0.4s cubic-bezier(0.375, 0.885, 0.32, 1.075);
   animation: skill-box-levitating 5s alternate ease-in-out infinite;
   border-radius: 10px;
   background-color: rgba(20, 20, 20, 0.97);
@@ -111,9 +109,18 @@ main {
   font-size: 1.2em;
   white-space: nowrap;
 
-  @media screen and (min-width: 1000px) {
+  @media screen and (min-width: 1060px) {
     margin-top: -200px;
     margin-left: 50px;
+  }
+
+  /* Short viewports (landscape phones): pin the box to the top and scroll inside it.
+     main is scaled 0.7 and shifted there, so viewport y = 0.7 * y - 30px. */
+  @media screen and (max-height: 560px) and (min-width: 521px) {
+    top: 80px;
+    margin-top: 0;
+    max-height: calc((100vh + 30px) / 0.7 - 95px);
+    overflow-y: auto;
   }
 
   .close-button {
