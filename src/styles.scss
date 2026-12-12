@@ -15,6 +15,7 @@ body {
   position: relative;
   min-height: 100%;
   overflow: hidden;
+  background-color: #000;
   font-family: 'Source Code Pro', monospace;
 }
 
@@ -190,6 +191,55 @@ main {
 
     i {
       animation: blinking 1s linear infinite;
+    }
+  }
+
+  @media screen and (max-width: 520px) {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    margin-top: -220px;
+    margin-left: 0;
+    max-height: calc(100vh - 230px);
+    overflow-y: auto;
+    font-size: 0.9em;
+    white-space: normal;
+
+    h2 {
+      margin: 14px 52px 14px 16px;
+    }
+
+    > span,
+    > my-skill > span {
+      margin: 14px 16px;
+    }
+
+    > my-skill > span {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px 12px;
+
+      > i,
+      > a {
+        order: 1;
+      }
+
+      > pre {
+        order: 2;
+        float: none;
+        margin: 0;
+      }
+    }
+
+    .left-offset {
+      margin: 14px 16px;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
     }
   }
 }
