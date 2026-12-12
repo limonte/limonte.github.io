@@ -11,9 +11,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - run: yarn install
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
 
-      - run: yarn build
+      - run: bun install --frozen-lockfile
+
+      - run: bun run build
 
       - name: Deploy 🚀
         if: github.ref_name == 'main'
