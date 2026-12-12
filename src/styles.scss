@@ -23,13 +23,14 @@ main {
   z-index: 1;
   transition: transform 0.2s;
 
-  /* 820px: the tallest skill box ends 811px down the unscaled stage */
-  @media screen and (max-height: 820px) {
+  /* The tallest skill box ends 811px down the unscaled stage (629px at scale 0.8). Wider than 520px
+     the box sits right above the hint pill, which needs the bottom 60px: thresholds are 60px higher there. */
+  @media screen and (max-height: 820px), screen and (max-height: 880px) and (min-width: 521px) {
     margin-top: -100px;
     transform: scale(0.8);
   }
 
-  @media screen and (max-height: 640px) {
+  @media screen and (max-height: 640px), screen and (max-height: 690px) and (min-width: 521px) {
     margin-top: -150px;
     transform: scale(0.7);
   }
@@ -109,17 +110,23 @@ main {
   font-size: 1.2em;
   white-space: nowrap;
 
+  /* focus is moved here when the box opens; it is a container, not a control */
+  &:focus {
+    outline: none;
+  }
+
   @media screen and (min-width: 1060px) {
     margin-top: -200px;
     margin-left: 50px;
   }
 
   /* Short viewports (landscape phones): pin the box to the top and scroll inside it.
-     main is scaled 0.7 and shifted there, so viewport y = 0.7 * y - 30px. */
-  @media screen and (max-height: 560px) and (min-width: 521px) {
+     main is scaled 0.7 and shifted there, so viewport y = 0.7 * y - 30px.
+     The box ends 60px above the bottom edge, where the hint pill sits. */
+  @media screen and (max-height: 600px) and (min-width: 521px) {
     top: 80px;
     margin-top: 0;
-    max-height: calc((100vh + 30px) / 0.7 - 95px);
+    max-height: calc((100vh - 30px) / 0.7 - 90px);
     overflow-y: auto;
   }
 
@@ -332,11 +339,15 @@ main {
 }
 
 .skill-hint {
+  display: flex;
+  align-items: center;
   position: fixed;
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
   pointer-events: none;
   padding: 6px 14px;
   border: 1px solid rgba(250, 255, 30, 0.35);
@@ -358,6 +369,45 @@ main {
 
   &.is-hidden {
     opacity: 0;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* previous/next skill, shown while a skill box is open */
+  button {
+    flex-shrink: 0;
+    margin: -6px 0;
+    padding: 4px 14px 8px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.6em;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+
+    &:first-child {
+      margin-left: -14px;
+    }
+
+    &:last-child {
+      margin-right: -14px;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #ffdf4f;
+      outline-offset: -2px;
+    }
   }
 
   @media screen and (max-width: 520px) {
