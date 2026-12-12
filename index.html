@@ -5,12 +5,22 @@
     <title>Limon Monte, Full-Stack JS/TS/PHP Developer</title>
     <link rel="icon" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script type="module" crossorigin src="/assets/index-DJLmDGK2.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/getSweetAlert2Stars-CM5k7fpy.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-C133BdC3.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    />
+    <script type="module" crossorigin src="/assets/index-Top0hrxL.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/getSweetAlert2Stars-Bfq7jWqk.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CigWkoCe.css">
   </head>
   <body>
     <div id="tsparticles"></div>
+    <header class="site-header">
+      <h1>Limon Monte</h1>
+      <p>Full-Stack Developer</p>
+    </header>
     <a href="/cv/" class="printable-cv-link">
       Printable CV
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 256 256">
@@ -21,7 +31,13 @@
       </svg>
     </a>
     <main>
-      <object id="head" type="image/svg+xml" data="/head.svg.xml"></object>
+      <div id="head-stage">
+        <object id="head" type="image/svg+xml" data="/head.svg.xml"></object>
+        <div id="earpod-container">
+          <object id="earpod" type="image/svg+xml" data="/earpod.svg.xml"></object>
+          <audio id="music-player" src="/underworld-revo.ogg" loop></audio>
+        </div>
+      </div>
       <section class="skill-box programming">
         <h2>Programming skills</h2>
         <span><strong>21+ years</strong> in &lt;WebDev /&gt;.</span>
@@ -197,10 +213,7 @@
         <span>Slack / Jira / Trello</span>
         <button type="button" class="close-button" aria-label="Close">×</button>
       </section>
-      <div id="earpod-container">
-        <object id="earpod" type="image/svg+xml" data="/earpod.svg.xml"></object>
-        <audio id="music-player" src="/underworld-revo.ogg" loop></audio>
-      </div>
     </main>
+    <p id="skill-hint" class="skill-hint" aria-live="polite">Click a facet to explore skills</p>
   </body>
 </html>
