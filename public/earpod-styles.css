@@ -18,21 +18,4 @@ path:focus-visible {
 
 path.playing {
   fill: url(#earpod-gradient-playing);
-  animation: earpod-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes earpod-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  path.playing {
-    animation: none;
-  }
 }
