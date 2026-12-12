@@ -1,11 +1,26 @@
 import { $ } from './utils';
 
+const FALLBACK_STARS = '18k+';
+
 export const getSweetAlert2Stars = () => {
-  // get sweetalert2 stars count
-  fetch('https://api.github.com/repos/limonte/sweetalert2')
-    .then((response) => response.json())
+  const starsContainer = $('#sweetalert2-stars-count') as HTMLElement | null;
+  if (!starsContainer) {
+    return;
+  }
+
+  fetch('https://api.github.com/repos/sweetalert2/sweetalert2')
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`GitHub API responded with ${response.status}`);
+      }
+      return response.json();
+    })
     .then((data) => {
-      const starsContainer = $('#sweetalert2-stars-count') as HTMLElement;
-      starsContainer.innerText = data.stargazers_count ? new Intl.NumberFormat().format(data.stargazers_count) : '18k+';
+      starsContainer.innerText = data.stargazers_count
+        ? new Intl.NumberFormat().format(data.stargazers_count)
+        : FALLBACK_STARS;
+    })
+    .catch(() => {
+      starsContainer.innerText = FALLBACK_STARS;
     });
 };
