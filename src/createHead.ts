@@ -4,9 +4,15 @@ import { $, $$ } from './utils';
 // In SVG file there's only left half of the head, create the symmetrical right half programmatically
 const headSymmetry = (svg: HTMLObjectElement) => {
   const width = svg.offsetWidth;
-  const svgDoc = svg.contentDocument as Document;
-  const symmetrySource = svgDoc.getElementById('symmetry-source') as HTMLElement;
-  const symmetryTarget = svgDoc.getElementById('symmetry-target') as HTMLElement;
+  const svgDoc = svg.contentDocument;
+  if (!svgDoc) {
+    return;
+  }
+  const symmetrySource = svgDoc.getElementById('symmetry-source');
+  const symmetryTarget = svgDoc.getElementById('symmetry-target');
+  if (!symmetrySource || !symmetryTarget || symmetryTarget.children.length > 0) {
+    return;
+  }
 
   const elementsToFlip = Array.from(
     symmetrySource.querySelectorAll('path, polygon, line, circle') as NodeListOf<HTMLElement>
@@ -59,76 +65,107 @@ const headSymmetry = (svg: HTMLObjectElement) => {
 };
 
 export const createHead = () => {
-  let headSvgDoc: Document;
-  window.addEventListener('load', () => {
-    const head = $('#head') as HTMLObjectElement;
+  let headSvgDoc: Document | null = null;
+
+  const closeActiveSkillBox = () => {
+    const activeBox = $('.skill-box.active') as HTMLElement | null;
+    if (!activeBox) {
+      return;
+    }
+    activeBox.classList.remove('active');
+    activeBox.style.height = '1px';
+    activeBox.style.opacity = '0';
+    activeBox.style.top = '400px';
+    headSvgDoc?.querySelector('.current')?.classList.remove('current');
+    $('#head')?.classList.remove('skillbox-open');
+    $('#earpod-container')?.classList.remove('skillbox-open');
+  };
+
+  const openSkill = (target: HTMLElement) => {
+    if (!target.classList.contains('skill') || target.classList.contains('current')) {
+      return;
+    }
+
+    headSvgDoc?.querySelector('.current')?.classList.remove('current');
+    target.classList.add('current');
+
+    const skillName = target.getAttribute('id') as string;
+    const skillBoxes = $$('.skill-box') as NodeListOf<HTMLElement>;
+    Array.from(skillBoxes).forEach((box) => {
+      box.classList.remove('active');
+      box.style.height = '1px';
+      box.style.opacity = '0';
+      box.style.top = '400px';
+      if (box.classList.contains(skillName)) {
+        box.classList.add('active');
+        box.style.height = 'auto';
+        box.style.top = '430px';
+        box.style.opacity = '1';
+      }
+    });
+    $('#head')?.classList.add('skillbox-open');
+    $('#earpod-container')?.classList.add('skillbox-open');
+  };
+
+  const init = () => {
+    const head = $('#head') as HTMLObjectElement | null;
+    if (!head?.contentDocument) {
+      return;
+    }
     headSymmetry(head);
 
-    headSvgDoc = head.contentDocument as Document;
+    headSvgDoc = head.contentDocument;
     headSvgDoc.onclick = (e) => {
-      const target = e.target as HTMLElement;
-      if (target.classList.contains('skill') && !target.classList.contains('current')) {
-        const current = headSvgDoc.querySelector('.current');
-        if (current) {
-          current.classList.remove('current');
-        }
-
-        target.classList.add('current');
-
-        const skillName = target.getAttribute('id') as string;
-        const skillBoxes = $$('.skill-box') as NodeListOf<HTMLElement>;
-        Array.from(skillBoxes).forEach((box) => {
-          box.classList.remove('active');
-          box.style.height = '1px';
-          box.style.opacity = '0';
-          box.style.top = '400px';
-          if (box.classList.contains(skillName)) {
-            box.classList.add('active');
-            box.style.height = `${box.scrollHeight}px`;
-            box.style.top = '430px';
-            box.style.opacity = '1';
-          }
-        });
-        $('#head')?.classList.add('skillbox-open');
-        $('#earpod-container')?.classList.add('skillbox-open');
-      }
+      openSkill(e.target as HTMLElement);
     };
 
     headSvgDoc.onkeyup = (e) => {
       const target = e.target as HTMLElement;
       if (e.key === 'Enter' || e.key === ' ') {
         if (target.tagName === 'polygon' && target.classList.contains('skill')) {
-          const clickEvent = new MouseEvent('click');
-          Object.defineProperty(clickEvent, 'target', { value: target });
-          headSvgDoc.dispatchEvent(clickEvent);
+          openSkill(target);
         }
       }
       if (e.key === 'Escape') {
-        const closeButton = $('.skill-box[style*="opacity: 1"] .close-button') as HTMLElement;
-        closeButton?.click();
+        closeActiveSkillBox();
       }
     };
 
-    const earpod = $('#earpod') as HTMLObjectElement;
+    const earpod = $('#earpod') as HTMLObjectElement | null;
+    const earpodSvgDoc = earpod?.contentDocument;
+    if (earpodSvgDoc) {
+      earpodSvgDoc.onclick = (e) => {
+        const target = e.target as HTMLElement;
+        if (!target.classList.contains('earpod')) {
+          return;
+        }
+        const player = $('#music-player') as HTMLAudioElement | null;
+        if (!player) {
+          return;
+        }
+        player.volume = 0.5;
+        if (player.paused) {
+          player.play().catch(() => {});
+        } else {
+          player.pause();
+        }
+      };
+    }
+  };
 
-    const earpodSvgDoc = earpod.contentDocument as Document;
-    earpodSvgDoc.onclick = (e) => {
-      const target = e.target as HTMLElement;
-      if (!target.classList.contains('earpod')) {
-        return;
-      }
-      const player = $('#music-player') as HTMLAudioElement;
-      player.volume = 0.5;
-      player.paused ? player.play() : player.pause();
-    };
+  if (document.readyState === 'complete') {
+    init();
+  } else {
+    window.addEventListener('load', init, { once: true });
+  }
+
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'Escape') {
+      closeActiveSkillBox();
+    }
   });
 
   Array.from($$('.close-button') as NodeListOf<HTMLElement>).forEach((closeButton) => {
-    closeButton.onclick = () => {
-      closeButton.closest('.skill-box')?.classList.remove('active');
-      headSvgDoc.querySelector('.current')?.classList.remove('current');
-      $('#head')?.classList.remove('skillbox-open');
-      $('#earpod-container')?.classList.remove('skillbox-open');
-    };
+    closeButton.onclick = closeActiveSkillBox;
   });
 };
