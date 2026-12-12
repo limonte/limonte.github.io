@@ -1,0 +1,38 @@
+path {
+  fill: url(#earpod-gradient);
+  cursor: pointer;
+}
+
+path:hover {
+  fill: url(#earpod-gradient-hover);
+}
+
+path:focus {
+  outline: none;
+}
+
+path:focus-visible {
+  stroke: #ffdf4f;
+  stroke-width: 2;
+}
+
+path.playing {
+  fill: url(#earpod-gradient-playing);
+  animation: earpod-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes earpod-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  path.playing {
+    animation: none;
+  }
+}

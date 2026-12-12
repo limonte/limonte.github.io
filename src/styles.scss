@@ -1,0 +1,441 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  background-color: #000;
+  font-family: 'Source Code Pro', monospace;
+}
+
+main {
+  position: absolute;
+  width: 100%;
+  z-index: 1;
+  transition: transform 0.2s;
+
+  /* The tallest skill box ends 811px down the unscaled stage (629px at scale 0.8). Wider than 520px
+     the box sits right above the hint pill, which needs the bottom 60px: thresholds are 60px higher there. */
+  @media screen and (max-height: 820px), screen and (max-height: 880px) and (min-width: 521px) {
+    margin-top: -100px;
+    transform: scale(0.8);
+  }
+
+  @media screen and (max-height: 640px), screen and (max-height: 690px) and (min-width: 521px) {
+    margin-top: -150px;
+    transform: scale(0.7);
+  }
+}
+
+#head-stage {
+  position: relative;
+  width: 100%;
+
+  @media screen and (max-width: 520px) {
+    margin-top: 24px;
+    transform: scale(0.76);
+    transform-origin: center top;
+  }
+}
+
+#head {
+  display: block;
+  position: relative;
+  top: 0;
+  left: 50%;
+  width: 1000px;
+  height: 800px;
+  margin-left: -500px;
+  transition:
+    width 0.1s,
+    height 0.1s,
+    margin-left 0.1s,
+    left 0.15s;
+  animation: levitating 5s alternate ease-in-out infinite;
+  background-color: rgba(255, 255, 255, 0);
+
+  @media screen and (min-width: 1060px) {
+    /* TODO: move head to 30% is the skill box is shown */
+    /* move it back when it's closed */
+    &.skillbox-open {
+      left: 30%;
+    }
+  }
+}
+
+#earpod-container {
+  animation: levitating 5s alternate ease-in-out infinite;
+  position: absolute;
+  top: 432px;
+  left: 50%;
+  margin-left: 155px;
+  transition: left 0.15s;
+
+  @media screen and (min-width: 1060px) {
+    &.skillbox-open {
+      left: 30%;
+    }
+  }
+}
+
+#earpod {
+  rotate: 10deg;
+  width: 80px;
+  height: 100px;
+}
+
+.skill-box {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: 430px;
+  left: 50%;
+  width: 480px;
+  margin-left: -240px;
+  overflow: hidden;
+  animation: skill-box-levitating 5s alternate ease-in-out infinite;
+  border-radius: 10px;
+  background-color: rgba(20, 20, 20, 0.97);
+  box-shadow: 0 0 2px 2px #faff1e;
+  color: #eee;
+  font-size: 1.2em;
+  white-space: nowrap;
+
+  /* focus is moved here when the box opens; it is a container, not a control */
+  &:focus {
+    outline: none;
+  }
+
+  @media screen and (min-width: 1060px) {
+    margin-top: -200px;
+    margin-left: 50px;
+  }
+
+  /* Short viewports (landscape phones): pin the box to the top and scroll inside it.
+     main is scaled 0.7 and shifted there, so viewport y = 0.7 * y - 30px.
+     The box ends 60px above the bottom edge, where the hint pill sits. */
+  @media screen and (max-height: 600px) and (min-width: 521px) {
+    top: 80px;
+    margin-top: 0;
+    max-height: calc((100vh - 30px) / 0.7 - 90px);
+    overflow-y: auto;
+  }
+
+  .close-button {
+    display: flex;
+    position: absolute;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #eee;
+    top: 10px;
+    right: 15px;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    opacity: 0.65;
+    font-size: 2.5em;
+    font-weight: bold;
+    cursor: pointer;
+    transition:
+      opacity 0.15s,
+      color 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+      color: #ffdf4f;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #ffdf4f;
+      outline-offset: 2px;
+    }
+  }
+
+  &.active {
+    display: block;
+    opacity: 1;
+  }
+
+  h2 {
+    margin: 16px 20px;
+  }
+
+  a {
+    color: #ffdf4f;
+  }
+
+  > span {
+    display: block;
+    margin: 20px 30px;
+  }
+
+  .left-offset {
+    margin: 20px 20px 20px 40px;
+
+    > span {
+      display: block;
+      margin: 10px 10px 10px 0;
+    }
+  }
+
+  hr {
+    display: block;
+    height: 1px;
+    margin: 0 1em;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid #555;
+  }
+
+  @media screen and (max-width: 520px) {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    margin-top: -220px;
+    margin-left: 0;
+    max-height: calc(100vh - 230px);
+    overflow-y: auto;
+    font-size: 0.9em;
+    white-space: normal;
+
+    h2 {
+      margin: 14px 52px 14px 16px;
+    }
+
+    > span {
+      margin: 14px 16px;
+    }
+
+    .left-offset {
+      margin: 14px 16px;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+}
+
+.site-header {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 2;
+  pointer-events: none;
+
+  h1 {
+    color: #eee;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  p {
+    color: #c9c2a0;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+  nav {
+    display: flex;
+    gap: 14px;
+    margin-top: 2px;
+  }
+
+  a {
+    padding: 4px 0;
+    color: #ffdf4f;
+    font-size: 0.85rem;
+    pointer-events: auto;
+
+    &:focus-visible {
+      outline: 2px solid #ffdf4f;
+      outline-offset: 2px;
+    }
+  }
+
+  @media screen and (max-width: 520px) {
+    top: 14px;
+    left: 14px;
+
+    h1 {
+      font-size: 1rem;
+    }
+
+    p,
+    a {
+      font-size: 0.72rem;
+    }
+
+    /* stacked: a second link beside the first would cover the forehead facets on narrow phones */
+    nav {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+  }
+}
+
+.printable-cv-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 223, 79, 0.35);
+  border-radius: 8px;
+  background-color: rgba(20, 20, 20, 0.8);
+  color: #ffdf4f;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background-color 0.15s;
+  z-index: 2;
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    border-color: #ffdf4f;
+    background-color: rgba(255, 223, 79, 0.14);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffdf4f;
+    outline-offset: 2px;
+  }
+
+  @media screen and (max-width: 520px) {
+    top: 14px;
+    right: 14px;
+    padding: 5px 9px;
+    font-size: 0.85rem;
+    gap: 6px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.skill-hint {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  pointer-events: none;
+  padding: 6px 14px;
+  border: 1px solid rgba(250, 255, 30, 0.35);
+  border-radius: 999px;
+  background-color: rgba(20, 20, 20, 0.88);
+  color: #e8dfa8;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  opacity: 1;
+  transition:
+    opacity 0.2s,
+    border-color 0.15s,
+    color 0.15s;
+
+  &.is-label {
+    color: #ffdf4f;
+    border-color: #faff1e;
+  }
+
+  &.is-hidden {
+    opacity: 0;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* previous/next skill, shown while a skill box is open */
+  button {
+    flex-shrink: 0;
+    margin: -6px 0;
+    padding: 4px 14px 8px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.6em;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+
+    &:first-child {
+      margin-left: -14px;
+    }
+
+    &:last-child {
+      margin-right: -14px;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #ffdf4f;
+      outline-offset: -2px;
+    }
+  }
+
+  @media screen and (max-width: 520px) {
+    bottom: 16px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #head,
+  #earpod-container,
+  .skill-box {
+    animation: none;
+  }
+}
+
+@keyframes levitating {
+  0% {
+    transform: translate(0, -50px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes skill-box-levitating {
+  0% {
+    transform: translate(0, -20px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}

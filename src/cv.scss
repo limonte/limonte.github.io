@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Source Code Pro', monospace;
+}
+
+a:focus-visible {
+  outline: 2px solid #ffdf4f;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+p {
+  margin-top: 1em;
+}
+
+/* dark like the landing page on screen, plain paper in print */
+@media screen {
+  html {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background-color: #ffdf4f;
+    color: #000;
+  }
+}
+
+@media print {
+  body {
+    font-size: 0.78rem;
+    print-color-adjust: exact;
+  }
+
+  p {
+    margin-top: 0.55em;
+  }
+}
