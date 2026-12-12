@@ -193,17 +193,6 @@ main {
     border-top: 1px solid #555;
   }
 
-  pre {
-    margin: 4px 0 0 10px;
-    float: right;
-    color: #50d050;
-    font-weight: 600;
-
-    i {
-      animation: blinking 1s linear infinite;
-    }
-  }
-
   @media screen and (max-width: 520px) {
     left: 12px;
     right: 12px;
@@ -222,25 +211,6 @@ main {
     > span,
     > my-skill > span {
       margin: 14px 16px;
-    }
-
-    > my-skill > span {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 4px 12px;
-
-      > i,
-      > a {
-        order: 1;
-      }
-
-      > pre {
-        order: 2;
-        float: none;
-        margin: 0;
-      }
     }
 
     .left-offset {
@@ -373,8 +343,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   #head,
   #earpod-container,
-  .skill-box,
-  .skill-box pre i {
+  .skill-box {
     animation: none;
   }
 }
@@ -394,11 +363,5 @@ main {
   }
   100% {
     transform: translate(0, 0);
-  }
-}
-
-@keyframes blinking {
-  50% {
-    opacity: 0;
   }
 }
