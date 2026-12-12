@@ -7,13 +7,25 @@ body {
 }
 
 a:focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #ffdf4f;
   outline-offset: 2px;
   border-radius: 2px;
 }
 
 p {
   margin-top: 1em;
+}
+
+/* dark like the landing page on screen, plain paper in print */
+@media screen {
+  html {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background-color: #ffdf4f;
+    color: #000;
+  }
 }
 
 @media print {
