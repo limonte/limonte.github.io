@@ -1,14 +1,14 @@
 class MySkill extends HTMLElement {
-  name: string;
-  level: number;
-  inactive: string | null;
-  href: string | null;
+  name = '';
+  level = 0;
+  inactive = false;
+  href: string | null = null;
 
-  constructor() {
-    super();
-    this.name = this.getAttribute('name') as string;
-    this.level = parseInt(this.getAttribute('level') || '0');
-    this.inactive = this.getAttribute('inactive');
+  connectedCallback() {
+    this.name = this.getAttribute('name') ?? '';
+    const parsedLevel = parseInt(this.getAttribute('level') || '0', 10);
+    this.level = Number.isNaN(parsedLevel) ? 0 : Math.max(0, Math.min(19, parsedLevel));
+    this.inactive = this.hasAttribute('inactive');
     this.href = this.getAttribute('href');
 
     this.innerHTML = `
@@ -20,7 +20,9 @@ class MySkill extends HTMLElement {
   }
 
   #renderName() {
-    return this.href ? `<a href="${this.href}" target="_blank">${this.name}</a>` : `<i>${this.name}</i>`;
+    return this.href
+      ? `<a href="${this.href}" target="_blank" rel="noopener noreferrer">${this.name}</a>`
+      : `<i>${this.name}</i>`;
   }
 
   #renderLevel() {
