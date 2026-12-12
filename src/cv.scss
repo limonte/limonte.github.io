@@ -28,6 +28,12 @@ p {
   }
 }
 
+/* the PDF is this page printed by scripts/pdf.js */
+@page {
+  size: A4;
+  margin: 0;
+}
+
 @media print {
   body {
     font-size: 0.78rem;
