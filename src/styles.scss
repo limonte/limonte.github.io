@@ -244,6 +244,24 @@ main {
     line-height: 1.35;
   }
 
+  nav {
+    display: flex;
+    gap: 14px;
+    margin-top: 2px;
+  }
+
+  a {
+    padding: 4px 0;
+    color: #ffdf4f;
+    font-size: 0.85rem;
+    pointer-events: auto;
+
+    &:focus-visible {
+      outline: 2px solid #ffdf4f;
+      outline-offset: 2px;
+    }
+  }
+
   @media screen and (max-width: 520px) {
     top: 14px;
     left: 14px;
@@ -252,8 +270,16 @@ main {
       font-size: 1rem;
     }
 
-    p {
+    p,
+    a {
       font-size: 0.72rem;
+    }
+
+    /* stacked: a second link beside the first would cover the forehead facets on narrow phones */
+    nav {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
     }
   }
 }
