@@ -21,12 +21,15 @@ circle {
   cursor: pointer;
 }
 
+.skill:focus {
+  outline: none;
+}
+
 .skill:hover,
-.skill:focus,
+.skill:focus-visible,
 .skill.current {
   animation: none;
   fill: #f60 !important;
-  outline: none;
 }
 
 .skill:focus-visible {
