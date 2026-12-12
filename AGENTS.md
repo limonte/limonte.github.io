@@ -18,5 +18,6 @@ When a change alters what `/cv/` prints, regenerate the PDF and commit it in the
    ```
 
 4. Check the result: exactly one page, set in Source Code Pro, white background. A screen-media PDF (black background) is wrong.
+5. Check its links: `grep -a localhost "Limon Monte.pdf"` must print nothing. A relative link on the page ends up pointing at the local server, so links on the CV page that print must be absolute.
 
 The GitHub star count on the page is fetched live, so it changes between PDFs.
