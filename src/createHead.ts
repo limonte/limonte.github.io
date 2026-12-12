@@ -68,23 +68,25 @@ export const createHead = () => {
   let headSvgDoc: Document | null = null;
   let hasOpenedSkill = false;
   const hint = $('#skill-hint') as HTMLElement | null;
-  const defaultHint = hint?.textContent ?? '';
+  const hintText = hint?.querySelector('span');
+  const stepButtons = Array.from(hint?.querySelectorAll('button') ?? []);
+  const defaultHint = hintText?.textContent ?? '';
 
+  // Shows the given label, else the open skill's name with the previous/next buttons, else the intro hint
   const showHint = (label?: string) => {
-    if (!hint) {
+    if (!hint || !hintText) {
       return;
     }
-    if (label) {
-      hint.textContent = label;
-      hint.classList.add('is-label');
-      hint.classList.remove('is-hidden');
-    } else if (hasOpenedSkill) {
-      hint.classList.remove('is-label');
-      hint.classList.add('is-hidden');
-    } else {
-      hint.textContent = defaultHint;
-      hint.classList.remove('is-label', 'is-hidden');
+    const current = headSvgDoc?.querySelector('.current');
+    const text = label ?? current?.getAttribute('aria-label') ?? (hasOpenedSkill ? '' : defaultHint);
+    if (text) {
+      hintText.textContent = text;
     }
+    hint.classList.toggle('is-label', Boolean(label ?? current));
+    hint.classList.toggle('is-hidden', !text);
+    stepButtons.forEach((button) => {
+      button.hidden = !current;
+    });
   };
 
   const closeActiveSkillBox = () => {
@@ -92,10 +94,18 @@ export const createHead = () => {
     if (!activeBox) {
       return;
     }
+    const current = headSvgDoc?.querySelector('.current') as HTMLElement | null;
+    const hadFocus = Boolean(document.activeElement?.closest('.skill-box, .skill-hint'));
     activeBox.classList.remove('active');
-    headSvgDoc?.querySelector('.current')?.classList.remove('current');
+    current?.classList.remove('current');
+    current?.removeAttribute('aria-expanded');
     $('#head')?.classList.remove('skillbox-open');
     $('#earpod-container')?.classList.remove('skillbox-open');
+    showHint();
+    // hand keyboard focus back to the facet that opened the box
+    if (hadFocus) {
+      current?.focus();
+    }
   };
 
   const openSkill = (target: HTMLElement) => {
@@ -109,10 +119,13 @@ export const createHead = () => {
     }
 
     hasOpenedSkill = true;
-    showHint();
 
-    headSvgDoc?.querySelector('.current')?.classList.remove('current');
+    const previous = headSvgDoc?.querySelector('.current');
+    previous?.classList.remove('current');
+    previous?.removeAttribute('aria-expanded');
     target.classList.add('current');
+    target.setAttribute('aria-expanded', 'true');
+    showHint();
 
     const skillName = target.getAttribute('id') as string;
     const skillBoxes = $$('.skill-box') as NodeListOf<HTMLElement>;
@@ -121,6 +134,23 @@ export const createHead = () => {
     });
     $('#head')?.classList.add('skillbox-open');
     $('#earpod-container')?.classList.add('skillbox-open');
+
+    // The box sits in another document than the facet, far away in tab order: move focus into it
+    const activeBox = $('.skill-box.active') as HTMLElement | null;
+    if (activeBox) {
+      activeBox.tabIndex = -1;
+      activeBox.setAttribute('role', 'region');
+      activeBox.setAttribute('aria-label', target.getAttribute('aria-label') ?? '');
+      activeBox.focus({ preventScroll: true });
+    }
+  };
+
+  const stepSkill = (step: number) => {
+    const skills = Array.from(headSvgDoc?.querySelectorAll('.skill') ?? []) as HTMLElement[];
+    const current = skills.findIndex((skill) => skill.classList.contains('current'));
+    if (current !== -1) {
+      openSkill(skills[(current + step + skills.length) % skills.length]);
+    }
   };
 
   const init = () => {
@@ -156,7 +186,8 @@ export const createHead = () => {
 
     headSvgDoc.addEventListener('focusin', (e) => {
       const target = e.target as HTMLElement;
-      if (target.classList?.contains('skill')) {
+      // keyboard focus only: closing a box with the mouse also hands focus back to its facet
+      if (target.classList?.contains('skill') && target.matches(':focus-visible')) {
         showHint(target.getAttribute('aria-label') ?? undefined);
       }
     });
@@ -168,13 +199,17 @@ export const createHead = () => {
       }
     });
 
-    headSvgDoc.onkeyup = (e) => {
+    // keydown, not keyup: closing a box hands focus back to its facet while Enter is still held,
+    // and the keyup that follows must not reopen it
+    headSvgDoc.onkeydown = (e) => {
       const target = e.target as HTMLElement;
-      if (e.key === 'Enter' || e.key === ' ') {
-        if (target.tagName === 'polygon' && target.classList.contains('skill')) {
-          openSkill(target);
-        }
+      if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && target.classList?.contains('skill')) {
+        e.preventDefault();
+        openSkill(target);
       }
+    };
+
+    headSvgDoc.onkeyup = (e) => {
       if (e.key === 'Escape') {
         closeActiveSkillBox();
       }
@@ -239,7 +274,7 @@ export const createHead = () => {
 
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
-    if (!target.closest('.skill-box, .printable-cv-link')) {
+    if (!target.closest('.skill-box, .skill-hint, .printable-cv-link')) {
       closeActiveSkillBox();
     }
   });
@@ -248,6 +283,16 @@ export const createHead = () => {
     if (e.key === 'Escape') {
       closeActiveSkillBox();
     }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      stepSkill(e.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+
+  stepButtons.forEach((button, index) => {
+    button.onclick = () => {
+      stepSkill(index === 0 ? -1 : 1);
+      button.focus(); // openSkill moved focus into the box; stay on the button for repeated presses
+    };
   });
 
   Array.from($$('.close-button') as NodeListOf<HTMLElement>).forEach((closeButton) => {

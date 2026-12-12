@@ -227,7 +227,11 @@
         <button type="button" class="close-button" aria-label="Close">×</button>
       </section>
     </main>
-    <p id="skill-hint" class="skill-hint" aria-live="polite">Click a facet to explore skills</p>
+    <div id="skill-hint" class="skill-hint">
+      <button type="button" aria-label="Previous skill" hidden>‹</button>
+      <span>Click a facet to explore skills</span>
+      <button type="button" aria-label="Next skill" hidden>›</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
