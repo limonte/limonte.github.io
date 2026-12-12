@@ -66,6 +66,26 @@ const headSymmetry = (svg: HTMLObjectElement) => {
 
 export const createHead = () => {
   let headSvgDoc: Document | null = null;
+  let hasOpenedSkill = false;
+  const hint = $('#skill-hint') as HTMLElement | null;
+  const defaultHint = hint?.textContent ?? '';
+
+  const showHint = (label?: string) => {
+    if (!hint) {
+      return;
+    }
+    if (label) {
+      hint.textContent = label;
+      hint.classList.add('is-label');
+      hint.classList.remove('is-hidden');
+    } else if (hasOpenedSkill) {
+      hint.classList.remove('is-label');
+      hint.classList.add('is-hidden');
+    } else {
+      hint.textContent = defaultHint;
+      hint.classList.remove('is-label', 'is-hidden');
+    }
+  };
 
   const closeActiveSkillBox = () => {
     const activeBox = $('.skill-box.active') as HTMLElement | null;
@@ -82,9 +102,17 @@ export const createHead = () => {
   };
 
   const openSkill = (target: HTMLElement) => {
-    if (!target.classList.contains('skill') || target.classList.contains('current')) {
+    if (!target.classList.contains('skill')) {
       return;
     }
+
+    if (target.classList.contains('current')) {
+      closeActiveSkillBox();
+      return;
+    }
+
+    hasOpenedSkill = true;
+    showHint();
 
     headSvgDoc?.querySelector('.current')?.classList.remove('current');
     target.classList.add('current');
@@ -116,8 +144,41 @@ export const createHead = () => {
 
     headSvgDoc = head.contentDocument;
     headSvgDoc.onclick = (e) => {
-      openSkill(e.target as HTMLElement);
+      const target = e.target as HTMLElement;
+      if (target.classList.contains('skill')) {
+        openSkill(target);
+      } else {
+        closeActiveSkillBox();
+      }
     };
+
+    headSvgDoc.addEventListener('mouseover', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.classList?.contains('skill')) {
+        showHint(target.getAttribute('aria-label') ?? undefined);
+      }
+    });
+
+    headSvgDoc.addEventListener('mouseout', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.classList?.contains('skill')) {
+        showHint();
+      }
+    });
+
+    headSvgDoc.addEventListener('focusin', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.classList?.contains('skill')) {
+        showHint(target.getAttribute('aria-label') ?? undefined);
+      }
+    });
+
+    headSvgDoc.addEventListener('focusout', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.classList?.contains('skill')) {
+        showHint();
+      }
+    });
 
     headSvgDoc.onkeyup = (e) => {
       const target = e.target as HTMLElement;
@@ -133,16 +194,15 @@ export const createHead = () => {
 
     const earpod = $('#earpod') as HTMLObjectElement | null;
     const earpodSvgDoc = earpod?.contentDocument;
-    if (earpodSvgDoc) {
-      earpodSvgDoc.onclick = (e) => {
-        const target = e.target as HTMLElement;
-        if (!target.classList.contains('earpod')) {
-          return;
-        }
-        const player = $('#music-player') as HTMLAudioElement | null;
-        if (!player) {
-          return;
-        }
+    const player = $('#music-player') as HTMLAudioElement | null;
+    if (earpodSvgDoc && player) {
+      const earpodPath = earpodSvgDoc.querySelector('.earpod');
+      const syncPlayingState = () => {
+        const isPlaying = !player.paused;
+        earpodPath?.classList.toggle('playing', isPlaying);
+        earpodPath?.setAttribute('aria-pressed', String(isPlaying));
+      };
+      const toggleMusic = () => {
         player.volume = 0.5;
         if (player.paused) {
           player.play().catch(() => {});
@@ -150,6 +210,36 @@ export const createHead = () => {
           player.pause();
         }
       };
+
+      player.addEventListener('play', syncPlayingState);
+      player.addEventListener('pause', syncPlayingState);
+      player.addEventListener('ended', syncPlayingState);
+
+      earpodSvgDoc.onclick = (e) => {
+        if ((e.target as HTMLElement).classList?.contains('earpod')) {
+          toggleMusic();
+        }
+      };
+
+      earpodSvgDoc.onkeyup = (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).classList?.contains('earpod')) {
+          toggleMusic();
+        }
+      };
+
+      const showAudioHint = () => showHint(player.paused ? 'Play music' : 'Pause music');
+      earpodSvgDoc.addEventListener('mouseover', (e) => {
+        if ((e.target as HTMLElement).classList?.contains('earpod')) {
+          showAudioHint();
+        }
+      });
+      earpodSvgDoc.addEventListener('mouseout', () => showHint());
+      earpodSvgDoc.addEventListener('focusin', (e) => {
+        if ((e.target as HTMLElement).classList?.contains('earpod')) {
+          showAudioHint();
+        }
+      });
+      earpodSvgDoc.addEventListener('focusout', () => showHint());
     }
   };
 
@@ -158,6 +248,13 @@ export const createHead = () => {
   } else {
     window.addEventListener('load', init, { once: true });
   }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (!target.closest('.skill-box, .printable-cv-link')) {
+      closeActiveSkillBox();
+    }
+  });
 
   document.addEventListener('keyup', (e) => {
     if (e.key === 'Escape') {
