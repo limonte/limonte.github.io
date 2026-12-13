@@ -69,6 +69,10 @@ export const createHead = () => {
   const hint = $('#skill-hint') as HTMLElement | null;
   const hintText = hint?.querySelector('span');
   const stepButtons = Array.from(hint?.querySelectorAll('button') ?? []);
+  // a touch screen is tapped, not clicked
+  if (hintText && matchMedia('(hover: none)').matches) {
+    hintText.textContent = hintText.textContent.replace('Click', 'Tap');
+  }
   const defaultHint = hintText?.textContent ?? '';
 
   // Shows the given label, else the open skill's name with the previous/next buttons, else the intro hint
