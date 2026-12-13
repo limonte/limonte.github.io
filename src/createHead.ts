@@ -152,14 +152,17 @@ export const createHead = () => {
     }
   };
 
-  const init = () => {
-    const head = $('#head') as HTMLObjectElement | null;
-    if (!head?.contentDocument) {
-      return;
-    }
+  const initHead = (head: HTMLObjectElement, doc: Document) => {
     headSymmetry(head);
 
-    headSvgDoc = head.contentDocument;
+    headSvgDoc = doc;
+    // a replaced document has lost the mark of the open skill
+    const activeBox = $('.skill-box.active');
+    const current =
+      activeBox && Array.from(doc.querySelectorAll('.skill')).find((s) => activeBox.classList.contains(s.id));
+    current?.classList.add('current');
+    current?.setAttribute('aria-expanded', 'true');
+
     headSvgDoc.onclick = (e) => {
       const target = e.target as HTMLElement;
       if (target.classList.contains('skill')) {
@@ -213,17 +216,23 @@ export const createHead = () => {
         closeActiveSkillBox();
       }
     };
+  };
 
-    const earpod = $('#earpod') as HTMLObjectElement | null;
-    const earpodSvgDoc = earpod?.contentDocument;
-    const player = $('#music-player') as HTMLAudioElement | null;
-    if (earpodSvgDoc && player) {
-      const earpodPath = earpodSvgDoc.querySelector('.earpod');
-      const syncPlayingState = () => {
-        const isPlaying = !player.paused;
-        earpodPath?.classList.toggle('playing', isPlaying);
-        earpodPath?.setAttribute('aria-pressed', String(isPlaying));
-      };
+  const player = $('#music-player') as HTMLAudioElement | null;
+  let earpodPath: Element | null = null;
+  const syncPlayingState = () => {
+    const isPlaying = Boolean(player && !player.paused);
+    earpodPath?.classList.toggle('playing', isPlaying);
+    earpodPath?.setAttribute('aria-pressed', String(isPlaying));
+  };
+  player?.addEventListener('play', syncPlayingState);
+  player?.addEventListener('pause', syncPlayingState);
+  player?.addEventListener('ended', syncPlayingState);
+
+  const initEarpod = (_earpod: HTMLObjectElement, earpodSvgDoc: Document) => {
+    if (player) {
+      earpodPath = earpodSvgDoc.querySelector('.earpod');
+      syncPlayingState();
       const toggleMusic = () => {
         player.volume = 0.5;
         if (player.paused) {
@@ -232,10 +241,6 @@ export const createHead = () => {
           player.pause();
         }
       };
-
-      player.addEventListener('play', syncPlayingState);
-      player.addEventListener('pause', syncPlayingState);
-      player.addEventListener('ended', syncPlayingState);
 
       earpodSvgDoc.onclick = (e) => {
         if ((e.target as HTMLElement).classList?.contains('earpod')) {
@@ -265,11 +270,23 @@ export const createHead = () => {
     }
   };
 
-  if (document.readyState === 'complete') {
-    init();
-  } else {
-    window.addEventListener('load', init, { once: true });
-  }
+  // The browser can replace an <object>'s document after the page has loaded: Chromium refetches the head
+  // when a stylesheet is appended to <head>, as browser extensions do. So set each one up on every load.
+  const onObjectLoad = (selector: string, setup: (object: HTMLObjectElement, doc: Document) => void) => {
+    const object = $(selector) as HTMLObjectElement | null;
+    const done = new WeakSet<Document>();
+    const run = () => {
+      const doc = object?.contentDocument;
+      if (object && doc?.readyState === 'complete' && doc.documentElement.localName === 'svg' && !done.has(doc)) {
+        done.add(doc);
+        setup(object, doc);
+      }
+    };
+    object?.addEventListener('load', run);
+    run();
+  };
+  onObjectLoad('#head', initHead);
+  onObjectLoad('#earpod', initEarpod);
 
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
