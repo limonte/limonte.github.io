@@ -112,8 +112,13 @@ main {
   width: 480px;
   margin-left: -240px;
   overflow: hidden;
+  /* a closing box fades out; an opening one is animated below */
+  transition:
+    opacity 0.15s,
+    display 0.15s allow-discrete;
   animation: skill-box-levitating 5s alternate ease-in-out infinite;
   border-radius: 10px;
+  opacity: 0;
   background-color: rgba(20, 20, 20, 0.97);
   box-shadow: 0 0 2px 2px #faff1e;
   color: #eee;
@@ -173,9 +178,29 @@ main {
     }
   }
 
+  /* Opening: the border draws itself around the box, then the content fades in */
   &.active {
     display: block;
+    animation:
+      skill-box-outline 0.6s linear,
+      skill-box-levitating 5s alternate ease-in-out infinite;
     opacity: 1;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid #faff1e;
+      border-radius: inherit;
+      opacity: 0;
+      pointer-events: none;
+      animation: skill-box-outline-draw 0.6s ease-in-out;
+      mask: conic-gradient(#000 var(--sweep), transparent 0);
+    }
+
+    > * {
+      animation: skill-box-content 0.25s ease-out 0.4s backwards;
+    }
   }
 
   h2 {
@@ -453,8 +478,60 @@ main {
 @media (prefers-reduced-motion: reduce) {
   #head,
   #earpod-container,
-  .skill-box {
+  .skill-box,
+  .skill-box.active,
+  .skill-box.active::before,
+  .skill-box.active > * {
     animation: none;
+  }
+}
+
+/* how far round the box its border has been drawn */
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* the real border is a box-shadow: it takes over when the drawn one has gone all the way round */
+@keyframes skill-box-outline {
+  0% {
+    box-shadow: 0 0 2px 2px transparent;
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  75% {
+    box-shadow: 0 0 2px 2px transparent;
+  }
+}
+
+@keyframes skill-box-outline-draw {
+  0% {
+    opacity: 1;
+
+    --sweep: 0deg;
+  }
+
+  80% {
+    opacity: 1;
+
+    --sweep: 360deg;
+  }
+
+  100% {
+    opacity: 0;
+
+    --sweep: 360deg;
+  }
+}
+
+@keyframes skill-box-content {
+  from {
+    opacity: 0;
   }
 }
 
