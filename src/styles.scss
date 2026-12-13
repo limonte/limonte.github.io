@@ -107,20 +107,21 @@ main {
   display: none;
   position: absolute;
   z-index: 1;
-  top: 430px;
+  /* the 2px border is outside these: the padding box starts at 430px, 240px left of centre */
+  top: 428px;
   left: 50%;
   width: 480px;
-  margin-left: -240px;
+  margin-left: -242px;
   overflow: hidden;
   /* a closing box fades out; an opening one is animated below */
   transition:
     opacity 0.15s,
     display 0.15s allow-discrete;
   animation: skill-box-levitating 5s alternate ease-in-out infinite;
-  border-radius: 10px;
+  border: 2px solid #faff1e;
+  border-radius: 12px;
   opacity: 0;
   background-color: rgba(20, 20, 20, 0.97);
-  box-shadow: 0 0 2px 2px #faff1e;
   color: #eee;
   font-size: 1.2em;
   white-space: nowrap;
@@ -132,14 +133,14 @@ main {
 
   @media screen and (min-width: 1060px) {
     margin-top: -200px;
-    margin-left: 50px;
+    margin-left: 48px;
   }
 
   /* Short viewports (landscape phones): pin the box to the top and scroll inside it.
      main is scaled 0.7 and shifted there, so viewport y = 0.7 * y - 30px.
      The box ends 60px above the bottom edge, where the hint pill sits. */
   @media screen and (max-height: 600px) and (min-width: 521px) {
-    top: 80px;
+    top: 78px;
     margin-top: 0;
     max-height: calc((100vh - 30px) / 0.7 - 90px);
     overflow-y: auto;
@@ -180,23 +181,17 @@ main {
 
   /* Opening: the border draws itself around the box, then the content fades in */
   &.active {
+    --sweep: 360deg;
+
     display: block;
     animation:
       skill-box-outline 0.6s linear,
       skill-box-levitating 5s alternate ease-in-out infinite;
     opacity: 1;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border: 2px solid #faff1e;
-      border-radius: inherit;
-      opacity: 0;
-      pointer-events: none;
-      animation: skill-box-outline-draw 0.6s ease-in-out;
-      mask: conic-gradient(#000 var(--sweep), transparent 0);
-    }
+    /* the inside of the box is always shown, its border only as far round as --sweep */
+    mask:
+      linear-gradient(#000 0 0) padding-box,
+      conic-gradient(#000 var(--sweep), transparent 0) border-box;
 
     > * {
       animation: skill-box-content 0.25s ease-out 0.4s backwards;
@@ -235,8 +230,8 @@ main {
   }
 
   @media screen and (max-width: 520px) {
-    left: 12px;
-    right: 12px;
+    left: 10px;
+    right: 10px;
     width: auto;
     margin-top: -220px;
     margin-left: 0;
@@ -259,6 +254,12 @@ main {
 
     h2 {
       margin: 14px 52px 14px 16px;
+    }
+
+    /* level with the smaller title, and out in the corner, clear of a long one */
+    .close-button {
+      top: 5px;
+      right: 5px;
     }
 
     > span {
@@ -480,7 +481,6 @@ main {
   #earpod-container,
   .skill-box,
   .skill-box.active,
-  .skill-box.active::before,
   .skill-box.active > * {
     animation: none;
   }
@@ -493,38 +493,19 @@ main {
   initial-value: 0deg;
 }
 
-/* the real border is a box-shadow: it takes over when the drawn one has gone all the way round */
 @keyframes skill-box-outline {
   0% {
-    box-shadow: 0 0 2px 2px transparent;
     opacity: 0;
+    animation-timing-function: ease-in-out;
+
+    --sweep: 0deg;
   }
 
   15% {
     opacity: 1;
   }
 
-  75% {
-    box-shadow: 0 0 2px 2px transparent;
-  }
-}
-
-@keyframes skill-box-outline-draw {
-  0% {
-    opacity: 1;
-
-    --sweep: 0deg;
-  }
-
   80% {
-    opacity: 1;
-
-    --sweep: 360deg;
-  }
-
-  100% {
-    opacity: 0;
-
     --sweep: 360deg;
   }
 }
