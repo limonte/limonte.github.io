@@ -102,8 +102,9 @@ export const createHead = () => {
     $('#earpod-container')?.classList.remove('skillbox-open');
     showHint();
     // hand keyboard focus back to the facet that opened the box
+    // preventScroll: WebKit scrolls the page sideways to "reveal" a facet in the mirrored half
     if (hadFocus) {
-      current?.focus();
+      current?.focus({ preventScroll: true });
     }
   };
 
