@@ -217,8 +217,20 @@ main {
     margin-left: 0;
     max-height: calc(100vh - 230px);
     overflow-y: auto;
-    font-size: 0.9em;
+    font-size: 1em;
     white-space: normal;
+
+    /* main is shrunk on short screens (see main), and the box with it, down to 10px text:
+       undo that for the box, so it keeps its full width and text size at every phone height */
+    transform-origin: center top;
+
+    @media (max-height: 820px) {
+      scale: 1.25;
+    }
+
+    @media (max-height: 640px) {
+      scale: calc(1 / 0.7);
+    }
 
     h2 {
       margin: 14px 52px 14px 16px;
