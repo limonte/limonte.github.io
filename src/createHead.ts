@@ -221,10 +221,19 @@ export const createHead = () => {
 
   const player = $('#music-player') as HTMLAudioElement | null;
   let earpodPath: Element | null = null;
+  let audioHintShown = false;
+  const showAudioHint = (shown: boolean) => {
+    audioHintShown = shown;
+    showHint(shown ? (player?.paused ? 'Play music' : 'Pause music') : undefined);
+  };
   const syncPlayingState = () => {
     const isPlaying = Boolean(player && !player.paused);
     earpodPath?.classList.toggle('playing', isPlaying);
     earpodPath?.setAttribute('aria-pressed', String(isPlaying));
+    // a tap hovers the earpod before it toggles the music, and nothing moves off it afterwards
+    if (audioHintShown) {
+      showAudioHint(true);
+    }
   };
   player?.addEventListener('play', syncPlayingState);
   player?.addEventListener('pause', syncPlayingState);
@@ -255,19 +264,18 @@ export const createHead = () => {
         }
       };
 
-      const showAudioHint = () => showHint(player.paused ? 'Play music' : 'Pause music');
       earpodSvgDoc.addEventListener('mouseover', (e) => {
         if ((e.target as HTMLElement).classList?.contains('earpod')) {
-          showAudioHint();
+          showAudioHint(true);
         }
       });
-      earpodSvgDoc.addEventListener('mouseout', () => showHint());
+      earpodSvgDoc.addEventListener('mouseout', () => showAudioHint(false));
       earpodSvgDoc.addEventListener('focusin', (e) => {
         if ((e.target as HTMLElement).classList?.contains('earpod')) {
-          showAudioHint();
+          showAudioHint(true);
         }
       });
-      earpodSvgDoc.addEventListener('focusout', () => showHint());
+      earpodSvgDoc.addEventListener('focusout', () => showAudioHint(false));
     }
   };
 
