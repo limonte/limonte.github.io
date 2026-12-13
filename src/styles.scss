@@ -260,7 +260,7 @@ main {
 
   h1 {
     color: #eee;
-    font-size: 1.2rem;
+    font-size: 1.6rem;
     font-weight: 700;
     line-height: 1.25;
   }
@@ -280,7 +280,7 @@ main {
   a {
     padding: 4px 0;
     color: #ffdf4f;
-    font-size: 0.85rem;
+    font-size: 1rem;
     pointer-events: auto;
 
     &:focus-visible {
@@ -289,17 +289,31 @@ main {
     }
   }
 
+  /* Narrow windows that are not phones: the head is right beside the header, no room for bigger text */
+  @media screen and (min-width: 521px) and (max-width: 719px) {
+    h1 {
+      font-size: 1.2rem;
+    }
+
+    a {
+      font-size: 0.85rem;
+    }
+  }
+
   @media screen and (max-width: 520px) {
     top: 14px;
     left: 14px;
 
     h1 {
-      font-size: 1rem;
+      font-size: 1.25rem;
     }
 
-    p,
-    a {
+    p {
       font-size: 0.72rem;
+    }
+
+    a {
+      font-size: 0.9rem;
     }
 
     /* stacked: a second link beside the first would cover the forehead facets on narrow phones */
