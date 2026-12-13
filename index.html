@@ -52,7 +52,11 @@
         <object id="head" type="image/svg+xml" data="/head.svg.xml"></object>
         <div id="earpod-container">
           <object id="earpod" type="image/svg+xml" data="/earpod.svg.xml"></object>
-          <audio id="music-player" src="/underworld-revo.ogg" loop></audio>
+          <audio id="music-player" loop>
+            <source src="/underworld-revo.ogg" type="audio/ogg" />
+            <!-- Safari before 18.4 cannot play Ogg Vorbis -->
+            <source src="/underworld-revo.m4a" type="audio/mp4" />
+          </audio>
         </div>
       </div>
       <section class="skill-box programming">
